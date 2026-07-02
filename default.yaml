@@ -1,0 +1,119 @@
+# SPQR-IoMT Default Configuration
+# Override with environment variables using SPQR_ prefix.
+# e.g. SPQR_LOG_LEVEL=DEBUG overrides log_level below.
+
+# ─────────────────────────────────────────────
+# Global Settings
+# ─────────────────────────────────────────────
+environment: development          # development | production | docker
+log_level: INFO                   # DEBUG | INFO | WARNING | ERROR
+log_file: logs/spqr_iomt.log
+output_dir: benchmarks/results
+seed: 42
+
+# ─────────────────────────────────────────────
+# Post-Quantum Cryptography (PQC) Layer
+# ─────────────────────────────────────────────
+pqc:
+  default_variant: Kyber768       # Kyber512 | Kyber768 | Kyber1024
+  benchmark_iterations: 200       # Number of KEM cycles for benchmarks
+  rsa_key_sizes: [2048, 4096]
+  output_csv: benchmarks/results/exp1_crypto_overhead.csv
+  secure_channel:
+    port: 8443
+    timeout_s: 30
+    replay_window_size: 128
+
+# ─────────────────────────────────────────────
+# Federated Learning
+# ─────────────────────────────────────────────
+federated_learning:
+  server:
+    host: 0.0.0.0
+    port: 8080
+    num_rounds: 10
+    min_clients: 2
+    min_available_clients: 2
+  client:
+    server_address: "localhost:8080"
+    local_epochs: 5
+    batch_size: 32
+    learning_rate: 0.01
+  differential_privacy:
+    epsilon_values: [0.5, 1.0, 3.0, 10.0]  # Privacy budgets to sweep
+    delta: 1.0e-5
+    max_grad_norm: 1.0
+    noise_multiplier: 1.0
+  output_json: benchmarks/results/exp2_fl_dp_tradeoff.json
+
+# ─────────────────────────────────────────────
+# Homomorphic Encryption
+# ─────────────────────────────────────────────
+homomorphic_encryption:
+  ckks_poly_modulus_degrees: [4096, 8192, 16384]
+  ckks_coeff_mod_bit_sizes: [40, 20, 40]
+  scale_bits: 20
+  num_test_samples: 20
+  output_json: benchmarks/results/exp3_he_inference.json
+
+# ─────────────────────────────────────────────
+# Intrusion Detection System (IDS)
+# ─────────────────────────────────────────────
+ids:
+  model_type: network             # network | side_channel | both
+  architecture: bilstm            # bilstm | transformer
+  training:
+    epochs: 30
+    batch_size: 64
+    learning_rate: 0.001
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.3
+  evaluation:
+    test_split: 0.2
+    val_split: 0.1
+  model_save_dir: intrusion_detection/models
+  output_json: benchmarks/results/exp4_ids_detection.json
+
+# ─────────────────────────────────────────────
+# QKD / BB84 Simulation
+# ─────────────────────────────────────────────
+qkd:
+  bb84:
+    num_qubits: 1000
+    eve_interception_rate: 0.3
+    channel_error_rate: 0.05
+  cost_analysis:
+    hospital_counts: [5, 10, 20]
+    node_counts: [5, 10, 20]
+  output_json: benchmarks/results/exp5_quantum_attack.json
+
+# ─────────────────────────────────────────────
+# Hybrid Migration Gateway
+# ─────────────────────────────────────────────
+gateway:
+  host: 0.0.0.0
+  port: 9443
+  legacy_port: 9444
+  migration_phases: [1, 2, 3]     # Phased rollout stages
+
+# ─────────────────────────────────────────────
+# Hardware / Testbed
+# ─────────────────────────────────────────────
+hardware:
+  ina219_address: 0x40
+  i2c_bus: 1
+  power_sample_interval_ms: 10
+  simulated: true                 # Set false on real hardware
+
+# ─────────────────────────────────────────────
+# REST API
+# ─────────────────────────────────────────────
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: true
+  workers: 1
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8888"

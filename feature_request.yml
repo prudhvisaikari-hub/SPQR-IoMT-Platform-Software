@@ -1,0 +1,73 @@
+name: Feature Request
+description: Suggest a new feature or improvement to SPQR-IoMT
+title: "[FEAT] "
+labels: ["enhancement"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Please describe your idea clearly.
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does this feature solve? What research gap does it address?
+      placeholder: "Currently, there is no way to X, which means Y is not possible..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature you'd like to see.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Target Module
+      options:
+        - pqc_layer
+        - federated_learning
+        - intrusion_detection
+        - hybrid_migration
+        - qkd_comparison
+        - spqr_iomt (CLI/API/config)
+        - utils
+        - experiments / benchmarks
+        - Docker / deployment
+        - New module
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Research experiment
+        - Performance improvement
+        - New algorithm / scheme
+        - Developer tooling
+        - Documentation
+        - Security enhancement
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered any alternative approaches?
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Academic References
+      description: If this is based on a paper, please cite it here.
+      placeholder: "e.g., NIST FIPS 204 (ML-DSA), arXiv:2301.XXXXX"

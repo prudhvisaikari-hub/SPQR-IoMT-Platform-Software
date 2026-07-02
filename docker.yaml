@@ -1,0 +1,29 @@
+# Docker-specific configuration overrides for SPQR-IoMT
+# Inherits all defaults from configs/default.yaml and overrides below.
+
+environment: docker
+log_level: INFO
+log_file: /app/logs/spqr_iomt.log
+output_dir: /app/benchmarks/results
+
+federated_learning:
+  server:
+    host: 0.0.0.0
+    port: 8080
+  client:
+    server_address: "fl-server:8080"
+
+gateway:
+  host: 0.0.0.0
+  port: 9443
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: false
+  workers: 2
+  cors_origins:
+    - "*"
+
+hardware:
+  simulated: true
