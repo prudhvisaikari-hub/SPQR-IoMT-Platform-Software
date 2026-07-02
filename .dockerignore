@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+logs/
+*.log
+
+# Research output (keep structure, not data)
+benchmarks/results/*.csv
+benchmarks/results/*.json
+benchmarks/results/*.log
+real_results/figures/*.png
+real_results/figures/*.pdf
+hardware_sim/results/
+hardware_sim/figures/
+
+# Trained models
+intrusion_detection/models/*.pt
+intrusion_detection/models/*.pkl
+intrusion_detection/models/*.h5
+
+# LaTeX build artifacts
+paper1_latex/*.aux
+paper1_latex/*.bbl
+paper1_latex/*.blg
+paper1_latex/*.log
+paper1_latex/*.out
+paper1_latex/*.pdf
+paper1_latex/*.synctex.gz
+paper2_latex/*.aux
+paper2_latex/*.bbl
+paper2_latex/*.blg
+paper2_latex/*.log
+paper2_latex/*.out
+paper2_latex/*.pdf
+paper2_latex/*.synctex.gz
+
+# Secrets and keys
+.env
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Git
+.git/
+.gitmodules

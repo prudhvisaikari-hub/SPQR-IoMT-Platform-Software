@@ -1,0 +1,211 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────
+# SPQR-IoMT Docker Compose
+#
+# Services:
+#   fl-server   — Flower FL aggregation server
+#   fl-client-1..3 — Simulated hospital FL clients
+#   gateway     — Hybrid RSA ↔ PQC migration gateway
+#   api         — FastAPI experiment control REST server
+#   jupyter     — Jupyter Lab research environment
+#
+# Usage:
+#   docker-compose up                          # Start all
+#   docker-compose up fl-server fl-client-1   # FL only
+#   docker-compose up api                     # API only
+#   docker-compose --profile jupyter up       # Include Jupyter
+# ─────────────────────────────────────────────
+
+x-common-env: &common-env
+  SPQR_ENVIRONMENT: docker
+  SPQR_LOG_LEVEL: INFO
+  PYTHONPATH: /app
+  PYTHONUNBUFFERED: "1"
+
+x-common-volumes: &common-volumes
+  - ./configs:/app/configs:ro
+  - spqr-logs:/app/logs
+  - spqr-results:/app/benchmarks/results
+  - spqr-models:/app/intrusion_detection/models
+
+services:
+  # ──────────────────────────────────────────
+  # Federated Learning Server
+  # ──────────────────────────────────────────
+  fl-server:
+    build:
+      context: .
+      target: dev
+    image: spqr-iomt:dev
+    container_name: spqr-fl-server
+    command: ["python", "-m", "federated_learning.fl_server", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      <<: *common-env
+      SPQR_FL_SERVER_PORT: "8080"
+      SPQR_FL_SERVER_NUM_ROUNDS: "10"
+    volumes: *common-volumes
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.connect(('localhost',8080)); s.close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # FL Client 1 — Hospital A
+  # ──────────────────────────────────────────
+  fl-client-1:
+    build:
+      context: .
+      target: dev
+    image: spqr-iomt:dev
+    container_name: spqr-fl-client-1
+    command: ["python", "-m", "federated_learning.fl_client", "--server", "fl-server:8080", "--client-id", "1"]
+    environment:
+      <<: *common-env
+      SPQR_FL_CLIENT_SERVER_ADDRESS: "fl-server:8080"
+    volumes: *common-volumes
+    depends_on:
+      fl-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # FL Client 2 — Hospital B
+  # ──────────────────────────────────────────
+  fl-client-2:
+    build:
+      context: .
+      target: dev
+    image: spqr-iomt:dev
+    container_name: spqr-fl-client-2
+    command: ["python", "-m", "federated_learning.fl_client", "--server", "fl-server:8080", "--client-id", "2"]
+    environment:
+      <<: *common-env
+      SPQR_FL_CLIENT_SERVER_ADDRESS: "fl-server:8080"
+    volumes: *common-volumes
+    depends_on:
+      fl-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # FL Client 3 — Hospital C
+  # ──────────────────────────────────────────
+  fl-client-3:
+    build:
+      context: .
+      target: dev
+    image: spqr-iomt:dev
+    container_name: spqr-fl-client-3
+    command: ["python", "-m", "federated_learning.fl_client", "--server", "fl-server:8080", "--client-id", "3"]
+    environment:
+      <<: *common-env
+      SPQR_FL_CLIENT_SERVER_ADDRESS: "fl-server:8080"
+    volumes: *common-volumes
+    depends_on:
+      fl-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # Hybrid Migration Gateway
+  # ──────────────────────────────────────────
+  gateway:
+    build:
+      context: .
+      target: prod
+    image: spqr-iomt:latest
+    container_name: spqr-gateway
+    command: ["python", "-m", "hybrid_migration.gateway", "--host", "0.0.0.0", "--port", "9443"]
+    environment:
+      <<: *common-env
+    volumes: *common-volumes
+    ports:
+      - "9443:9443"
+    restart: unless-stopped
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # REST API Server
+  # ──────────────────────────────────────────
+  api:
+    build:
+      context: .
+      target: prod
+    image: spqr-iomt:latest
+    container_name: spqr-api
+    command: ["uvicorn", "spqr_iomt.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *common-env
+    volumes: *common-volumes
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - spqr-net
+
+  # ──────────────────────────────────────────
+  # Jupyter Lab (research / notebooks)
+  # ──────────────────────────────────────────
+  jupyter:
+    build:
+      context: .
+      target: dev
+    image: spqr-iomt:dev
+    container_name: spqr-jupyter
+    command:
+      - jupyter
+      - lab
+      - "--ip=0.0.0.0"
+      - "--port=8888"
+      - "--no-browser"
+      - "--NotebookApp.token=spqr-research"
+      - "--NotebookApp.allow_origin=*"
+    environment:
+      <<: *common-env
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./benchmarks:/app/benchmarks
+      - spqr-results:/app/benchmarks/results
+    ports:
+      - "8888:8888"
+    profiles:
+      - jupyter
+    networks:
+      - spqr-net
+
+# ─────────────────────────────────────────────
+# Networks & Volumes
+# ─────────────────────────────────────────────
+networks:
+  spqr-net:
+    driver: bridge
+    name: spqr-iomt-network
+
+volumes:
+  spqr-logs:
+    name: spqr-iomt-logs
+  spqr-results:
+    name: spqr-iomt-results
+  spqr-models:
+    name: spqr-iomt-models

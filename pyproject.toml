@@ -1,0 +1,228 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "spqr-iomt"
+version = "1.0.0"
+description = "Secure & Privacy-Preserving Quantum-Resilient IoMT Platform"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9,<3.12"
+authors = [
+    { name = "SPQR-IoMT Research Team", email = "research@spqr-iomt.dev" },
+]
+keywords = [
+    "post-quantum cryptography",
+    "federated learning",
+    "differential privacy",
+    "homomorphic encryption",
+    "IoMT",
+    "intrusion detection",
+    "Kyber",
+    "NIST PQC",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security :: Cryptography",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "scikit-learn>=1.3.0",
+    "click>=8.1.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0.1",
+    "tqdm>=4.65.0",
+    "tabulate>=0.9.0",
+]
+
+[project.optional-dependencies]
+crypto = [
+    "cryptography>=41.0.0",
+    "pycryptodome>=3.20.0",
+    "liboqs-python>=0.8.0",
+]
+ml = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "opacus>=1.4.0",
+    "tenseal>=0.3.14",
+    "flwr>=1.5.0",
+    "autodp>=0.2",
+    "scipy>=1.11.0",
+    "pandas>=2.0.0",
+]
+viz = [
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "plotly>=5.15.0",
+]
+api = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "httpx>=0.25.0",
+    "pydantic>=2.0.0",
+]
+hardware = [
+    "adafruit-circuitpython-ina219>=1.3.9",
+    "smbus2>=0.4.2",
+    "scapy>=2.5.0",
+    "wfdb>=4.1.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.21.0",
+    "ruff>=0.1.0",
+    "mypy>=1.6.0",
+    "bandit>=1.7.5",
+    "safety>=2.3.0",
+    "pre-commit>=3.5.0",
+    "types-PyYAML",
+    "types-tabulate",
+]
+full = [
+    "spqr-iomt[crypto,ml,viz,api,hardware]",
+]
+
+[project.scripts]
+spqr = "spqr_iomt.cli:main"
+spqr-server = "federated_learning.fl_server:main"
+spqr-client = "federated_learning.fl_client:main"
+spqr-gateway = "hybrid_migration.gateway:main"
+spqr-benchmark = "experiments.run_all_experiments:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/SPQR-IoMT"
+Documentation = "https://spqr-iomt.readthedocs.io"
+Repository = "https://github.com/your-org/SPQR-IoMT"
+"Bug Tracker" = "https://github.com/your-org/SPQR-IoMT/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "spqr_iomt*",
+    "pqc_layer*",
+    "federated_learning*",
+    "intrusion_detection*",
+    "hybrid_migration*",
+    "qkd_comparison*",
+    "experiments*",
+    "utils*",
+]
+
+# ─────────────────────────────────────────────
+# Ruff (linting + formatting)
+# ─────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["."]
+exclude = [
+    ".git",
+    "__pycache__",
+    "*.egg-info",
+    "build",
+    "dist",
+    "paper1_latex",
+    "paper2_latex",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "S",   # bandit security
+    "ANN", # annotations
+]
+ignore = [
+    "ANN101",  # missing type annotation for self
+    "ANN102",  # missing type annotation for cls
+    "S101",    # use of assert (needed in research code)
+    "S311",    # Standard pseudo-random generators (used intentionally in stubs)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "S"]
+"experiments/*" = ["ANN"]
+"notebooks/*" = ["ANN", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "spqr_iomt", "pqc_layer", "federated_learning",
+    "intrusion_detection", "hybrid_migration", "qkd_comparison", "utils",
+]
+
+# ─────────────────────────────────────────────
+# Mypy
+# ─────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = ["paper1_latex", "paper2_latex", "notebooks"]
+
+# ─────────────────────────────────────────────
+# Pytest
+# ─────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "-v",
+]
+markers = [
+    "unit: fast unit tests",
+    "integration: tests requiring full module stack",
+    "slow: long-running tests (skip with -m 'not slow')",
+    "requires_torch: tests that need PyTorch",
+    "requires_liboqs: tests that need liboqs",
+]
+
+[tool.coverage.run]
+source = [
+    "pqc_layer",
+    "federated_learning",
+    "intrusion_detection",
+    "hybrid_migration",
+    "qkd_comparison",
+    "utils",
+    "spqr_iomt",
+]
+omit = [
+    "tests/*",
+    "experiments/*",
+    "benchmarks/*",
+    "paper1_latex/*",
+    "paper2_latex/*",
+    "notebooks/*",
+    "*/__pycache__/*",
+    "setup.py",
+]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 60
+
+# ─────────────────────────────────────────────
+# Bandit (security scanning)
+# ─────────────────────────────────────────────
+[tool.bandit]
+exclude_dirs = ["tests", "paper1_latex", "paper2_latex", "notebooks"]
+skips = ["B101", "B311"]
